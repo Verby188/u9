@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>U9 — Rejoindre une partie</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+     background:linear-gradient(160deg,#0f172a,#1e1b4b);font-family:system-ui,sans-serif;
+     color:#fff;padding:2rem;text-align:center;gap:1.5rem}
+.logo{font-size:3.5rem;font-weight:900;color:#e8c84a;letter-spacing:-.02em;
+      text-shadow:0 0 30px rgba(232,200,74,.4)}
+h1{font-size:1.4rem;color:rgba(255,255,255,.6);font-weight:400}
+.code-box{background:rgba(255,255,255,.06);border:2px solid rgba(232,200,74,.3);
+          border-radius:16px;padding:1.4rem 2.5rem}
+.code-lbl{font-size:.72rem;color:rgba(255,255,255,.4);letter-spacing:.2em;text-transform:uppercase;margin-bottom:.4rem}
+.code{font-size:2.8rem;color:#e8c84a;letter-spacing:.4em;font-weight:800}
+.msg{font-size:.88rem;color:rgba(255,255,255,.5);line-height:1.6;max-width:300px}
+.btn{padding:.9rem 2rem;background:linear-gradient(135deg,#e8c84a,#f5d76e);border:none;
+     border-radius:50px;font-size:1rem;color:#111;cursor:pointer;font-weight:700;
+     text-decoration:none;display:inline-block;margin-top:.5rem}
+.err{color:#fca5a5;font-size:.85rem;display:none}
+</style>
+</head>
+<body>
+<div class="logo">U9</div>
+<h1>Under 9 — Rejoindre une partie</h1>
+<div class="code-box">
+  <div class="code-lbl">Code de la partie</div>
+  <div class="code" id="code">------</div>
+</div>
+<p class="msg" id="msg">Ouverture de l'application…</p>
+<p class="err" id="err">L'application ne semble pas installée.<br>Ouvre l'app manuellement et entre le code.</p>
+<a class="btn" id="open-btn" style="display:none" href="#">Ouvrir U9</a>
+
+<script>
+const params = new URLSearchParams(location.search);
+const code = (params.get('code') || '').toUpperCase();
+
+if(code && /^[A-Z]{6}$/.test(code)){
+  document.getElementById('code').textContent = code;
+  const deepLink = 'u9game://join/' + code;
+  document.getElementById('open-btn').href = deepLink;
+
+  let redirected = false;
+  window.addEventListener('blur', () => { redirected = true; });
+
+  setTimeout(() => { window.location.href = deepLink; }, 600);
+
+  setTimeout(() => {
+    if(!redirected){
+      document.getElementById('msg').style.display = 'none';
+      document.getElementById('err').style.display = 'block';
+      document.getElementById('open-btn').style.display = 'inline-block';
+    }
+  }, 2200);
+} else {
+  document.getElementById('code').textContent = '?';
+  document.getElementById('msg').textContent = 'Lien invalide. Demande un nouveau code.';
+}
+</script>
+</body>
+</html>
